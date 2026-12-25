@@ -60,6 +60,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Ensure unzip is available for setup-moonbit
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip.exe -ErrorAction SilentlyContinue)) {
+            choco install unzip --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Get-Command unzip.exe -ErrorAction Stop
       - uses: hustcer/setup-moonbit@1522f9aef02a8ca0187dfc00a41f5dd6b16750f7 # v1.23
         with:
           version: 0.10.15+943464bfa
